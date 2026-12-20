@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quran Läsning</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Amiri:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--gold:#EAD08E;--soft:#FFFFFFCC;--mute:#FFFFFF99;--bg:#0E3B2C}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:var(--bg);color:#fff;font:16px/1.4 "Hanken Grotesk",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.stage{padding:24px 14px 60px;display:flex;justify-content:center}
+.app{position:relative;width:min(800px,100%);background:rgba(0,0,0,.42);border-radius:24px;padding:28px 30px 22px;min-height:calc(100vh - 84px);display:flex;flex-direction:column;gap:14px}
+.app::before{content:"";position:absolute;inset:6px;border:2px solid #E7C977;border-radius:19px;pointer-events:none}
+.app::after{content:"";position:absolute;inset:11px;border:1px solid #D9B86680;border-radius:14px;pointer-events:none}
+.app>*{position:relative;z-index:1}
+.hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.med{flex:none;width:44px;height:44px}
+.hd h1{margin:0;font-size:24px;flex:1;min-width:0;overflow-wrap:anywhere}
+.btn{border:1px solid var(--gold);background:none;color:var(--gold);border-radius:999px;padding:8px 18px;font-weight:600;font-size:15px;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.fill{background:var(--gold);color:#14120a}
+.btn.q{border-color:#ffffff40;color:var(--soft);font-weight:400}
+.btn.red{border-color:#e08c8c;color:#f3b3b3}
+.btn.on{background:#2f6b4f;border-color:#9fd3b0;color:#d9f2e1}
+.btn:disabled{opacity:.5;cursor:default}
+.ico{width:40px;height:40px;padding:0;justify-content:center;font-size:20px}
+.view{flex:1;display:flex;flex-direction:column;gap:12px;animation:fadein .35s cubic-bezier(.16,1,.3,1) both}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lab{color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1px solid #E7C97766;background:none;color:var(--soft);border-radius:999px;padding:6px 16px;font-size:14px;min-height:36px}
+.tab[aria-pressed=true]{background:var(--gold);color:#14120a;border-color:var(--gold);font-weight:600}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.name{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:rgba(255,255,255,.06);border:1px solid #E7C97755;border-radius:14px;padding:12px 16px;min-height:64px}
+.name:hover{border-color:#E7C977;background:rgba(231,201,119,.1)}
+.name b{font-size:17px}
+.name span{font-size:13px;color:var(--mute)}
+.name em{font-style:normal;font-size:13px;color:#ffffff90;margin-top:2px}
+.name.done b::after{content:" ✓";color:var(--gold)}
+.name.add{border-style:dashed;align-items:center;justify-content:center;color:var(--gold);font-weight:600}
+.name.due1{background:rgba(190,70,70,.16);border-color:rgba(210,95,95,.55)}
+.name.due2{background:rgba(190,60,60,.34);border-color:rgba(225,100,100,.9)}
+.name.due1 em{color:#e6a0a0}.name.due2 em{color:#ffc4c4;font-weight:700}
+.cycle{font-size:14px;color:#ffffffc0;border:1px solid #ffffff2a;border-radius:999px;padding:6px 14px}
+.cycle.due1{background:rgba(190,70,70,.18);border-color:rgba(210,95,95,.6);color:#f0b4b4}
+.cycle.due2{background:rgba(190,60,60,.38);border-color:rgba(225,100,100,.9);color:#fff;font-weight:700}
+.sh h2{margin:0;font-size:24px}
+.note{display:grid;grid-template-columns:100px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff1a}
+.note .d{color:var(--gold);font-size:14px;font-weight:600}
+.note.chg .tx,.note.chg .d{color:#ffffff80;font-style:italic}
+.hist{display:flex;flex-direction:column}
+textarea,input[type=text],input[type=number]{width:100%;background:rgba(0,0,0,.35);border:1px solid #E7C97766;border-radius:12px;padding:10px 12px;font-size:16px}
+textarea{min-height:84px;resize:vertical;line-height:1.4}
+.box{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid #E7C97744;border-radius:14px;background:rgba(0,0,0,.25)}
+.box[hidden]{display:none}
+.box h3{margin:0;font-size:17px;color:var(--gold)}
+.ask{border-color:var(--gold);background:rgba(231,201,119,.1)}
+.chip{background:rgba(255,255,255,.07);border:1px dashed #ffffff40;color:#ffffffc8;border-radius:999px;padding:6px 14px;font-size:14px}
+.day{border:1px solid #E7C97766;background:none;color:var(--soft);border-radius:12px;width:58px;height:44px;font-weight:600}
+.day[aria-pressed=true]{background:var(--gold);color:#14120a;border-color:var(--gold)}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+label.f small{font-weight:400;color:var(--mute);font-size:13px}
+.check{display:flex;gap:10px;align-items:center;font-size:15px}
+.check input{width:22px;height:22px;accent-color:#EAD08E}
+details{border:1px solid #ffffff22;border-radius:12px;padding:10px 14px;background:rgba(255,255,255,.04)}
+details summary{cursor:pointer;font-weight:600;color:var(--gold)}
+details p{margin:8px 0 0;color:#ffffffd0;line-height:1.5}
+details details{margin-top:10px}
+.ft{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:13px;border-top:1px solid #ffffff1a;padding-top:12px}
+.empty{text-align:center;padding:28px 10px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.empty h2{margin:0;font-size:22px}
+.empty ol{text-align:left;color:#ffffffd0;line-height:1.7;margin:0}
+.ok{color:var(--gold);font-size:14px}
+.err{color:#ffb4b4}
+/* tabell */
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump a{color:#fff;text-decoration:none;border-radius:999px;padding:6px 14px;background:color-mix(in srgb,var(--c) 70%,#000);font-weight:600;font-size:15px}
+.blk{background:rgba(0,0,0,.3);border-radius:16px;border-left:8px solid var(--c);padding:14px 18px;scroll-margin-top:16px}
+.blk h3{margin:0 0 6px;font-size:21px}
+.blk .meta{color:#ffffffa0;font-size:14px;margin-bottom:6px}
+.blk table{width:100%;border-collapse:collapse;font-size:16px}
+.blk td{padding:8px 10px;border-bottom:1px solid #ffffff12;vertical-align:top}
+.blk tr:nth-child(odd) td{background:color-mix(in srgb,var(--c) 12%,transparent)}
+.blk td.d{color:color-mix(in srgb,var(--c) 55%,#fff);font-weight:700;white-space:nowrap;width:120px}
+.blk tr.sub td{background:none!important;font-weight:700;font-size:17px;padding-top:14px;border-bottom:2px solid var(--c)}
+.blk td.chg{color:#ffffff80;font-style:italic}
+/* modal */
+#modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:14px}
+#modal[hidden]{display:none}
+.mbox{width:min(560px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#102a20;border:2px solid #E7C977;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.mbox h2{margin:0;font-size:20px;flex:1}
+#msg{min-height:300px;font-size:16px;line-height:1.5}
+.x{background:none;border:0;color:var(--soft);font-size:24px;width:40px;height:40px;border-radius:50%}
+.x:hover{background:#ffffff1a}
+.ph{display:flex;flex-wrap:wrap;gap:6px}
+.ph code{background:#ffffff14;border-radius:6px;padding:2px 8px;font-size:14px;color:var(--gold)}
+@media(max-width:560px){.hd h1{font-size:20px}.med{width:36px;height:36px}.app{padding:24px 18px 18px}.note{grid-template-columns:84px 1fr}.blk td.d{width:84px;white-space:normal}.day{width:44px}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <main class="app">
+    <header class="hd">
+      <svg class="med" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32 32)" fill="none" stroke="#E7C977" stroke-width="2"><rect x="-21" y="-21" width="42" height="42"/><rect x="-21" y="-21" width="42" height="42" transform="rotate(45)"/></g><text x="32" y="38" text-anchor="middle" font-family="Amiri,serif" font-weight="700" font-size="13" fill="#E7C977">القرآن</text></svg>
+      <h1 id="title">Quran Läsning</h1>
+      <button class="btn fill" id="send">Sänd</button>
+      <button class="btn q ico" id="gear" aria-label="Inställningar" title="Inställningar">⚙</button>
+    </header>
+    <section class="view" id="view"><div class="lab">Hämtar…</div></section>
+    <footer class="ft">
+      <span id="fs">Allt sparas i ditt eget Google-kalkylark.</span>
+      <span class="row"><button class="btn q" id="tbl">Tabell</button><a class="btn q" id="sheet" target="_blank" rel="noopener">Kalkylark</a><a class="btn q" id="xl" target="_blank" rel="noopener">Excel</a></span>
+    </footer>
+  </main>
+</div>
+<div id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
+
+<script>window.__CFG = (() => { try { return <?!= cfg ?>; } catch (e) { return {}; } })();</script>
+<script>
+(() => {
+/* ================= data ================= */
+const COLLS = ["students", "notes", "changes", "settings"];
+const S = { students: [], notes: [], changes: [], settings: [] };
+const call = (fn, ...a) => new Promise((res, rej) => {
+  if (window.google && google.script && google.script.run) google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a);
+  else window.__MOCK[fn](...a).then(res, rej);
+});
+let ready = false, saveErr = "";
+async function load() {
+  try { const all = await call("getAll"); for (const c of COLLS) S[c] = all[c] || []; const first = !ready; ready = true; saveErr = "";
+    const a = document.activeElement, busy = a && /^(INPUT|TEXTAREA)$/.test(a.tagName); if (first || (!busy && $("modal").hidden && V.name !== "edit" && V.name !== "settings")) paint(); }
+  catch (e) { if (!ready) $("view").innerHTML = '<div class="err">Kunde inte hämta data. Ladda om sidan.</div>'; }
+}
+async function put(c, id, obj) {
+  const v = { ...obj, id }, a = S[c], i = a.findIndex(x => x.id === id);
+  i >= 0 ? a[i] = v : a.push(v); paint();
+  try { await call("setDoc", c, id, obj); } catch (e) { saveErr = "Kunde inte spara. Kontrollera internet och försök igen."; paint(); }
+}
+async function del(c, id) {
+  S[c] = S[c].filter(x => x.id !== id); paint();
+  try { await call("deleteDoc", c, id); } catch (e) { saveErr = "Kunde inte ta bort. Försök igen."; paint(); }
+}
+async function delStudent(id) {
+  S.students = S.students.filter(x => x.id !== id); S.notes = S.notes.filter(n => n.student !== id); S.changes = S.changes.filter(c => c.student !== id);
+  go({ name: "home" });
+  try { await call("deleteStudent", id); } catch (e) { saveErr = "Kunde inte ta bort eleven. Försök igen."; paint(); }
+}
+
+/* ================= inställningar ================= */
+const DEF = {
+  title: "Quran Läsning", teacher: "", group: "", per: 8, missed: false,
+  att: "✨Assalamu alaikum✨\n\nDagens närvaro ❤️\n\n❤️{grupp}❤️\n\n🗒️Datum: {datum}\n👩🏾‍🏫👨🏾‍🏫 Lärarens namn: {lärare}\n👑Elever som deltog på lektionen👑\n{närvarande}\n\n\nElever som inte kom\n{frånvarande}",
+  attLine: "👑{nr}- {namn}", absLine: "🥲-{namn}",
+  hw: "{namn}: \n\n- {läxa}", hwLabel: "- ({dag})\n- {läxa}", hwSep: "———————————————",
+};
+const cfg = () => { const s = S.settings.find(x => x.id === "main") || {}; const o = { ...DEF }; for (const k in s) if (s[k] !== "" && s[k] != null) o[k] = s[k]; o.per = Math.max(1, Math.min(60, parseInt(o.per, 10) || 8)); return o; };
+const saveCfg = patch => { const cur = S.settings.find(x => x.id === "main") || {}; const o = { ...cur, ...patch }; delete o.id; return put("settings", "main", o); };
+
+/* ================= hjälpare ================= */
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const btn = (text, cls, fn) => { const b = el("button", "btn " + (cls || ""), text); b.type = "button"; if (fn) b.onclick = fn; return b; };
+const p2 = n => String(n).padStart(2, "0");
+const iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const today = () => iso(new Date());
+const addDays = (d, n) => iso(new Date(new Date(d + "T12:00").getTime() + n * 864e5));
+const wd = d => new Date(d + "T12:00").getDay();
+const shortDate = d => new Date(d + "T12:00").toLocaleDateString("sv-SE", { weekday: "short", day: "numeric", month: "short" });
+const DAY = ["Söndag", "Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag", "Lördag"];
+const DAYS_SHORT = ["Sön", "Mån", "Tis", "Ons", "Tors", "Fre", "Lör"];
+const WEEK = [1, 2, 3, 4, 5, 6, 0];
+const fill1 = (t, o) => String(t).replace(/\{([\wåäöÅÄÖ]+)\}/g, (m, k) => (k.toLowerCase() in o ? o[k.toLowerCase()] : m));
+// Fyller i {platshållare}. En rad vars alla platshållare blev tomma tas bort (t.ex. inget gruppnamn).
+const fill = (t, o) => {
+  const lines = String(t).split("\n"), out = [];
+  lines.forEach((line, i) => {
+    if (line === null) return;
+    const ks = [...line.matchAll(/\{([\wåäöÅÄÖ]+)\}/g)].map(m => m[1].toLowerCase()).filter(k => k in o);
+    if (ks.length && ks.every(k => String(o[k]) === "")) { if (out.length && out[out.length - 1] === "" && lines[i + 1] === "") lines[i + 1] = null; return; }
+    out.push(fill1(line, o));
+  });
+  return out.join("\n");
+};
+const slug = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "elev";
+const sorted = () => S.students.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+const daysOf = s => (Array.isArray(s.days) ? s.days : []).map(Number);
+const isWeekendStudent = s => { const d = daysOf(s); return d.length > 0 && d.every(x => x === 6 || x === 0); };
+const realNote = n => String(n.text || "").trim();
+const dayText = s => { const d = daysOf(s); if (!d.length) return "Inga dagar valda"; if (s.helg) return "Helg (lör eller sön)"; return WEEK.filter(x => d.includes(x)).map(x => DAYS_SHORT[x]).join(" + "); };
+
+/* ================= schema & räkning ================= */
+const chOf = s => S.changes.filter(c => c.student === s.id);
+const offDay = (s, d) => chOf(s).find(c => c.date === d && (c.type === "cancel" || c.type === "move"));
+const movedTo = (s, d) => chOf(s).find(c => c.type === "move" && c.to === d);
+const scheduledOn = (s, d) => (daysOf(s).includes(wd(d)) && !offDay(s, d)) || !!movedTo(s, d);
+const noteOn = (s, d) => S.notes.some(n => n.student === s.id && n.date === d && realNote(n));
+function lessonCount(s) {
+  const t = today();
+  let n = S.notes.filter(x => x.student === s.id && realNote(x) && (!x.date || x.date <= t)).length;
+  if (cfg().missed && s.start) {
+    const seen = new Set();
+    for (let d = s.start; d < t; d = addDays(d, 1)) {
+      if (!scheduledOn(s, d) || noteOn(s, d)) continue;
+      if (s.helg) {
+        const sat = wd(d) === 0 ? addDays(d, -1) : d; if (seen.has(sat)) continue; seen.add(sat);
+        const sun = addDays(sat, 1); if (sun >= t) continue;
+        if (noteOn(s, sat) || noteOn(s, sun)) continue;
+      }
+      n += 1;
+    }
+  }
+  return n;
+}
+const lastPaid = s => chOf(s).filter(c => c.type === "paid").sort((a, b) => (a.base || 0) - (b.base || 0)).pop();
+function cycle(s) {
+  const per = cfg().per, total = lessonCount(s), pos = total ? ((total - 1) % per) + 1 : 0, round = Math.ceil(total / per);
+  const lp = lastPaid(s), paid = !!lp && round > 0 && Math.ceil((lp.base || 0) / per) >= round;
+  return { per, total, pos, round, paid, lp };
+}
+const dueClass = s => { const { pos, per, paid } = cycle(s); return paid ? "" : pos === per ? " due2" : per > 1 && pos === per - 1 ? " due1" : ""; };
+const dueText = s => { const { pos, per, round, paid } = cycle(s); if (!pos) return "Ingen lektion än"; return `Lektion ${pos} av ${per} · omgång ${round}` + (paid ? " · betalt" : pos === per ? " · betaldag" : ""); };
+function targetDate(s) { const t = today(); for (let i = 0; i < 21; i++) { const d = addDays(t, i); if (scheduledOn(s, d)) return d; } return t; }
+const trackFor = s => { if (!s.split) return "alla"; const d = daysOf(s), w = wd(today()); return String(d.includes(w) ? w : d[0]); };
+const trackName = (s, t) => (s.labels && s.labels[t]) || DAY[Number(t)];
+function historyOf(s, track) {
+  const ch = chOf(s).map(c => ({ id: "c-" + c.id, date: c.date, change: true, track: s.split ? String(wd(c.date)) : "alla",
+    text: c.type === "move" ? `Uppskjuten till ${shortDate(c.to)}` : c.type === "paid" ? "Betalt ✓" : "Inställd lektion" }));
+  return S.notes.filter(n => n.student === s.id).concat(ch).filter(n => !track || !s.split || n.track === track)
+    .sort((a, b) => (a.date || "0000").localeCompare(b.date || "0000"));
+}
+
+/* ================= meddelanden ================= */
+function attendanceText() {
+  const c = cfg(), d = today();
+  const list = sorted().filter(s => scheduledOn(s, d) || noteOn(s, d));
+  const present = list.filter(s => noteOn(s, d));
+  const absent = list.filter(s => {
+    if (noteOn(s, d)) return false;
+    if (s.helg) { if (wd(d) === 6 && scheduledOn(s, addDays(d, 1))) return false; if (wd(d) === 0 && noteOn(s, addDays(d, -1))) return false; }
+    return true;
+  });
+  const [y, m, dd] = d.split("-");
+  return fill(c.att, {
+    datum: `${y}/${m}/${dd}`, "lärare": c.teacher, grupp: c.group,
+    "närvarande": present.length ? present.map((s, i) => fill(c.attLine, { nr: i + 1, namn: s.name })).join("\n") : "–",
+    "frånvarande": absent.length ? absent.map((s, i) => fill(c.absLine, { nr: i + 1, namn: s.name })).join("\n") : "Alla var här ✨",
+  });
+}
+function lastText(s, track) {
+  const n = S.notes.filter(x => x.student === s.id && realNote(x) && (!s.split || !track || x.track === track))
+    .sort((a, b) => (a.date || "0000").localeCompare(b.date || "0000")).pop();
+  return n ? realNote(n) : "";
+}
+function homeworkText(list) {
+  const c = cfg(), out = [];
+  for (const s of list) {
+    if (s.split) {
+      const parts = daysOf(s).map(day => [trackName(s, String(day)), lastText(s, String(day))]).filter(p => p[1]);
+      if (parts.length) out.push(`${s.name}: \n` + parts.map(([dag, t]) => fill(c.hwLabel, { dag, "läxa": t, namn: s.name })).join("\n\n"));
+    } else { const t = lastText(s); if (t) out.push(fill(c.hw, { namn: s.name, "läxa": t })); }
+  }
+  return out.join("\n" + c.hwSep + "\n");
+}
+
+/* ================= vy-hantering ================= */
+let V = { name: "home" }, group = null;
+const go = v => { V = v; paint(); window.scrollTo(0, 0); };
+function tabs(opts, cur, onPick) {
+  const t = el("div", "tabs");
+  for (const [val, label] of opts) { const b = el("button", "tab", label); b.type = "button"; b.setAttribute("aria-pressed", String(val === cur)); b.onclick = () => onPick(val); t.append(b); }
+  return t;
+}
+function paint() {
+  const c = cfg();
+  $("title").textContent = c.title || "Quran Läsning"; document.title = c.title || "Quran Läsning";
+  $("fs").textContent = saveErr || "Allt sparas i ditt eget Google-kalkylark.";
+  $("fs").className = saveErr ? "err" : "";
+  if (!ready) return;
+  const v = $("view"); v.replaceChildren(); v.style.animation = "none"; void v.offsetWidth; v.style.animation = "";
+  ({ home, student, edit, settings, table })[V.name](v);
+}
+
+/* ---------- start ---------- */
+function home(v) {
+  const list = sorted();
+  if (!list.length) {
+    const e = el("div", "empty");
+    e.append(el("h2", null, "Välkommen!"), el("div", "lab", "Sidan är tom. Så här börjar du:"));
+    const ol = el("ol"); ["Tryck på Lägg till elev.", "Skriv namnet och välj vilka dagar eleven läser.", "Skriv en anteckning varje lektion. Resten sköter sidan."].forEach(t => ol.append(el("li", null, t)));
+    e.append(ol, btn("+ Lägg till elev", "fill", () => go({ name: "edit" })));
+    if (!cfg().teacher) e.append(btn("Skriv ditt namn i Inställningar", "q", () => go({ name: "settings" })));
+    v.append(e); return;
+  }
+  const helg = list.filter(isWeekendStudent), vard = list.filter(s => !isWeekendStudent(s));
+  const both = helg.length && vard.length;
+  const wk = [6, 0].includes(new Date().getDay());
+  let g = group || (wk ? "helg" : "vardag");
+  if (g === "helg" && !helg.length) g = "vardag"; if (g === "vardag" && !vard.length) g = "helg";
+  if (both) v.append(tabs([["helg", "Helgelever"], ["vardag", "Vardagselever"]], g, x => { group = x; paint(); }));
+  const shown = both ? (g === "helg" ? helg : vard) : list, t = today();
+  const grid = el("div", "names");
+  for (const s of shown) {
+    const b = el("button", "name" + (noteOn(s, t) ? " done" : "") + dueClass(s)); b.type = "button";
+    const off = offDay(s, t);
+    b.append(el("b", null, s.name), el("span", null, [s.desc, dayText(s), off ? (off.type === "move" ? "Uppskjuten idag" : "Inställd idag") : ""].filter(Boolean).join(" · ")), el("em", null, dueText(s)));
+    b.onclick = () => go({ name: "student", id: s.id });
+    grid.append(b);
+  }
+  const add = el("button", "name add", "+ Lägg till elev"); add.type = "button"; add.onclick = () => go({ name: "edit" });
+  grid.append(add); v.append(grid);
+}
+
+/* ---------- elev ---------- */
+function explain(v) {
+  const c = cfg(), d = el("details");
+  d.append(el("summary", null, "Hur räkningen fungerar"));
+  d.append(el("p", null, `Varje anteckning du skriver räknas som en lektion. Efter ${c.per} lektioner är det betaldag och en ny omgång börjar.`));
+  d.append(el("p", null, (c.per > 1 ? `På lektion ${c.per - 1} blir namnet ljusrött. ` : "") + `På lektion ${c.per} blir det starkt rött. Tryck Betalt så försvinner det röda.`));
+  d.append(el("p", null, "Skjut upp och Inställt räknas inte som lektioner." + (c.missed ? " En missad lektion räknas (det har du valt i Inställningar)." : "")));
+  const d2 = el("details"); d2.append(el("summary", null, `Kan jag ändra antalet ${c.per}?`));
+  d2.append(el("p", null, "Ja. Tryck på ⚙ Inställningar och ändra \"Lektioner per betalning\". Om eleverna till exempel betalar för 4 eller 12 lektioner skriver du det där. Röda färgen och betaldagen följer med automatiskt."));
+  const go2 = btn("Öppna Inställningar", "q", () => go({ name: "settings" })); d2.append(go2);
+  d.append(d2); v.append(d);
+}
+function student(v) {
+  const s = S.students.find(x => x.id === V.id); if (!s) return go({ name: "home" });
+  const t = today(), tr = s.split ? (V.track || trackFor(s)) : "alla", cyc = cycle(s);
+  const top = el("div", "row");
+  top.append(btn("← Elever", "q", () => go({ name: "home" })));
+  const all = historyOf(s, tr).filter(n => !n.change).length;
+  top.append(btn(V.all ? "Visa senaste" : `Se alla (${all})`, "q", () => go({ ...V, all: !V.all })));
+  const paidBtn = btn(cyc.paid ? "Betalt ✓" : "Betalt", cyc.paid ? "on" : "", async () => {
+    if (cyc.paid && cyc.lp) { if (confirm("Ångra betalningen för den här omgången?")) del("changes", cyc.lp.id); return; }
+    if (!cyc.total) return alert("Eleven har inga lektioner än.");
+    put("changes", `${s.id}-${t}-paid`, { student: s.id, type: "paid", date: t, base: cyc.total });
+  });
+  top.append(paidBtn, btn("Ändra elev", "q", () => go({ name: "edit", id: s.id })));
+  v.append(top);
+  const sh = el("div", "sh"); sh.append(el("h2", null, s.name)); v.append(sh);
+  v.append(el("div", "lab", [s.desc, dayText(s)].filter(Boolean).join(" · ")));
+  if (s.split) v.append(tabs(daysOf(s).map(d => [String(d), trackName(s, String(d))]), tr, x => go({ ...V, track: x })));
+
+  const plan = el("div", "row");
+  plan.append(el("span", "cycle" + dueClass(s), dueText(s)));
+  const td = targetDate(s), pick = el("div", "box"); pick.hidden = true;
+  plan.append(btn("Skjut upp", "q", () => { pick.hidden = !pick.hidden; }));
+  plan.append(btn("Inställt", "q", () => { if (confirm(`Ställa in lektionen ${shortDate(td)}? Den räknas inte.`)) put("changes", `${s.id}-${td}-cancel`, { student: s.id, type: "cancel", date: td }); }));
+  v.append(plan);
+  pick.append(el("div", "lab", `Flytta lektionen ${shortDate(td)} till:`));
+  const pr = el("div", "row");
+  for (let i = 1; i <= 7; i++) { const d = addDays(td, i); pr.append(btn(shortDate(d), "q", () => put("changes", `${s.id}-${td}-move`, { student: s.id, type: "move", date: td, to: d }))); }
+  pick.append(pr); v.append(pick);
+  const up = chOf(s).filter(c => c.type !== "paid" && (c.date >= t || (c.to && c.to >= t)));
+  if (up.length) { const cr = el("div", "row"); for (const c of up) { const ch = el("button", "chip", (c.type === "move" ? `${shortDate(c.date)} → ${shortDate(c.to)}` : `Inställd ${shortDate(c.date)}`) + "  ×"); ch.type = "button"; ch.title = "Ångra"; ch.onclick = () => del("changes", c.id); cr.append(ch); } v.append(cr); }
+
+  let hist = historyOf(s, tr);
+  v.append(el("div", "lab", V.all ? "Alla anteckningar" : "Senaste 4 gångerna"));
+  if (!V.all) { const real = hist.filter(n => !n.change); const cut = real.length > 4 ? real[real.length - 4] : null; if (cut) hist = hist.slice(hist.indexOf(cut)); }
+  const h = el("div", "hist");
+  if (!hist.length) h.append(el("div", "lab", "Inga anteckningar än."));
+  for (const n of hist) { const r = el("div", "note" + (n.change ? " chg" : "")); r.append(el("span", "d", n.date ? shortDate(n.date) : "Tidigare"), el("span", "tx", n.text)); h.append(r); }
+  v.append(h);
+
+  const id = `${s.id}-${t}-${tr}`, ex = S.notes.find(n => n.id === id);
+  const w = el("div", "box"); w.append(el("label", "lab", `Vad gjorde ${s.name} idag?` + (s.split ? ` (${trackName(s, tr)})` : "")));
+  const ta = el("textarea"); ta.value = ex ? ex.text : ""; w.append(ta);
+  const ok = el("span", "ok");
+  const save = btn(ex ? "Uppdatera" : "Spara", "fill", () => { const text = ta.value.trim(); if (!text) { if (ex) del("notes", id); return; } put("notes", id, { student: s.id, track: tr, date: t, text }); ok.textContent = "Sparat ✓"; });
+  const r = el("div", "row"); r.append(save, ok); w.append(r); v.append(w);
+  explain(v);
+}
+
+/* ---------- lägg till / ändra elev ---------- */
+function edit(v) {
+  const s0 = V.id ? S.students.find(x => x.id === V.id) : null;
+  const st = V.draft || (V.draft = s0 ? { name: s0.name, desc: s0.desc || "", days: daysOf(s0), helg: !!s0.helg, split: !!s0.split, labels: { ...(s0.labels || {}) }, asked: true }
+    : { name: "", desc: "", days: [], helg: false, split: false, labels: {}, asked: false });
+  v.append(el("div", "row", null)), v.lastChild.append(btn("← Tillbaka", "q", () => go(s0 ? { name: "student", id: s0.id } : { name: "home" })));
+  v.append(el("h2", null, s0 ? `Ändra ${s0.name}` : "Lägg till elev"));
+  const nm = el("label", "f", "Namn"); const ni = el("input"); ni.type = "text"; ni.value = st.name; ni.oninput = () => st.name = ni.value; nm.append(ni); v.append(nm);
+  const ds = el("label", "f"); ds.append("Kort beskrivning", el("small", null, "Valfritt. Till exempel: Utantill, Med att se, Nybörjare."));
+  const di = el("input"); di.type = "text"; di.value = st.desc; di.oninput = () => st.desc = di.value; ds.append(di); v.append(ds);
+
+  v.append(el("div", "f", "Vilka dagar läser eleven?"));
+  const dr = el("div", "row");
+  for (const d of WEEK) { const b = el("button", "day", DAYS_SHORT[d]); b.type = "button"; b.setAttribute("aria-pressed", String(st.days.includes(d)));
+    b.onclick = () => { st.days = st.days.includes(d) ? st.days.filter(x => x !== d) : [...st.days, d]; const we = st.days.length === 2 && st.days.includes(6) && st.days.includes(0); if (!we) { st.helg = false; st.asked = false; } paint(); };
+    dr.append(b); }
+  v.append(dr);
+  const weekendPair = st.days.length === 2 && st.days.includes(6) && st.days.includes(0);
+  if (weekendPair && !st.asked) {
+    const q = el("div", "box ask"); q.append(el("h3", null, "Lördag och söndag – göra det till en Helg?"));
+    q.append(el("div", null, "Helg betyder att eleven bara behöver komma en av dagarna. Kommer eleven ingen av dagarna räknas hela helgen som frånvaro."));
+    const r = el("div", "row"); r.append(btn("Ja, gör en Helg", "fill", () => { st.helg = true; st.split = false; st.asked = true; paint(); }), btn("Nej, två egna dagar", "q", () => { st.helg = false; st.asked = true; paint(); }));
+    q.append(r); v.append(q);
+  } else if (weekendPair) {
+    v.append(el("div", "lab", st.helg ? "✓ Helg: eleven kommer lördag eller söndag." : "Två egna dagar: lördag och söndag räknas var för sig."));
+    v.append(btn(st.helg ? "Ändra till två egna dagar" : "Ändra till Helg", "q", () => { st.helg = !st.helg; if (st.helg) st.split = false; paint(); }));
+  }
+  if (st.days.length >= 2 && !st.helg && !(weekendPair && !st.asked)) {
+    const b = el("div", "box");
+    const lab = el("label", "check"); const cb = el("input"); cb.type = "checkbox"; cb.checked = st.split; cb.onchange = () => { st.split = cb.checked; paint(); };
+    lab.append(cb, "Egen anteckningsbok för varje dag"); b.append(lab);
+    b.append(el("div", "lab", "Bra om eleven gör olika saker olika dagar, till exempel läsning en dag och utantill en annan."));
+    if (st.split) for (const d of WEEK.filter(x => st.days.includes(x))) {
+      const l = el("label", "f"); l.append(`Namn på ${DAY[d].toLowerCase()}`, el("small", null, "Valfritt. Till exempel: Med att se / Utan att se."));
+      const i = el("input"); i.type = "text"; i.value = st.labels[d] || ""; i.placeholder = DAY[d]; i.oninput = () => st.labels[d] = i.value; l.append(i); b.append(l);
+    }
+    v.append(b);
+  }
+  const msg = el("div", "err");
+  const r = el("div", "row");
+  r.append(btn(s0 ? "Spara ändringar" : "Lägg till", "fill", () => {
+    const name = st.name.trim(); if (!name) { msg.textContent = "Skriv elevens namn."; return; }
+    if (!st.days.length) { msg.textContent = "Välj minst en dag."; return; }
+    if (weekendPair && !st.asked) { msg.textContent = "Svara på frågan om Helg först."; return; }
+    const labels = {}; if (st.split) for (const d of st.days) if ((st.labels[d] || "").trim()) labels[d] = st.labels[d].trim();
+    const o = { name, desc: st.desc.trim(), days: WEEK.filter(x => st.days.includes(x)), helg: !!st.helg, split: !!st.split && !st.helg, labels };
+    if (s0) { put("students", s0.id, { ...s0, ...o, id: undefined }); go({ name: "student", id: s0.id }); }
+    else { let id = slug(name), k = 2; while (S.students.some(x => x.id === id)) id = slug(name) + "-" + k++;
+      put("students", id, { ...o, order: S.students.length ? Math.max(...S.students.map(x => x.order || 0)) + 1 : 0, start: today() }); go({ name: "student", id }); }
+  }));
+  if (s0) r.append(btn("Ta bort elev", "red", () => { if (confirm(`Ta bort ${s0.name} och alla anteckningar? Det går inte att ångra.`)) delStudent(s0.id); }));
+  v.append(r, msg);
+}
+
+/* ---------- inställningar ---------- */
+function settings(v) {
+  const c = cfg();
+  v.append(el("div", "row", null)), v.lastChild.append(btn("← Tillbaka", "q", () => go({ name: "home" })));
+  v.append(el("h2", null, "Inställningar"));
+  const field = (label, help, key, type) => { const l = el("label", "f"); l.append(label); if (help) l.append(el("small", null, help)); const i = el("input"); i.type = type || "text"; i.value = c[key]; i.dataset.k = key; l.append(i); v.append(l); return i; };
+  const fT = field("Sidans namn", "Syns högst upp.", "title");
+  const fN = field("Ditt namn", "Syns i närvarolistan som {lärare}.", "teacher");
+  const fG = field("Gruppens eller skolans namn", "Syns i närvarolistan som {grupp}.", "group");
+  const fP = field("Lektioner per betalning", "Hur många lektioner eleverna betalar för åt gången. Vanligt är 8.", "per", "number"); fP.min = 1; fP.max = 60;
+  const lab = el("label", "check"); const cb = el("input"); cb.type = "checkbox"; cb.checked = !!c.missed; lab.append(cb, "Räkna missade lektioner också"); v.append(lab);
+  v.append(el("div", "lab", "Av: bara lektioner med anteckning räknas. På: en lektion eleven missar räknas ändå (för Helg-elever räknas en helt missad helg som 1)."));
+  const ok = el("span", "ok");
+  const r = el("div", "row"); r.append(btn("Spara", "fill", () => { saveCfg({ title: fT.value.trim(), teacher: fN.value.trim(), group: fG.value.trim(), per: Math.max(1, Math.min(60, parseInt(fP.value, 10) || 8)), missed: cb.checked }); ok.textContent = "Sparat ✓"; }), ok);
+  v.append(r);
+  const d = el("details"); d.append(el("summary", null, "Var sparas allt?"));
+  d.append(el("p", null, "I ett Google-kalkylark på ditt eget Google-konto. Ingen annan kan se det om du inte delar det. Knappen Kalkylark längst ner öppnar det."));
+  v.append(d);
+  explain(v);
+}
+
+/* ---------- tabell ---------- */
+const PALETTE = ["#5E8A72", "#5B7396", "#86637F", "#937F4F", "#4E8387", "#956A58", "#74804F", "#62707E", "#876874", "#637F5E", "#857452"];
+function table(v) {
+  v.append(el("div", "row", null)), v.lastChild.append(btn("← Tillbaka", "q", () => go({ name: "home" })));
+  v.append(el("h2", null, "Tabell"));
+  const list = sorted(); if (!list.length) { v.append(el("div", "lab", "Inga elever än.")); return; }
+  const j = el("div", "jump"); v.append(j);
+  list.forEach((s, i) => {
+    const col = PALETTE[i % PALETTE.length];
+    const a = el("a", null, s.name); a.href = "#blk-" + s.id; a.style.setProperty("--c", col); a.onclick = e => { e.preventDefault(); document.getElementById("blk-" + s.id).scrollIntoView({ behavior: "smooth" }); }; j.append(a);
+    const b = el("section", "blk" ); b.id = "blk-" + s.id; b.style.setProperty("--c", col);
+    b.append(el("h3", null, s.name), el("div", "meta", [s.desc, dayText(s), dueText(s)].filter(Boolean).join(" · ")));
+    const tb = el("table"), body = el("tbody"); tb.append(body);
+    const parts = s.split ? daysOf(s).map(d => [trackName(s, String(d)), historyOf(s, String(d))]) : [[null, historyOf(s)]];
+    for (const [title, items] of parts) {
+      if (title) { const tr = el("tr", "sub"); const td = el("td", null, title); td.colSpan = 2; tr.append(td); body.append(tr); }
+      if (!items.length) { const tr = el("tr"); const td = el("td", "chg", "Inga anteckningar än."); td.colSpan = 2; tr.append(td); body.append(tr); }
+      for (const n of items) { const tr = el("tr"); tr.append(el("td", "d", n.date ? shortDate(n.date) : "Tidigare"), el("td", n.change ? "chg" : null, n.text)); body.append(tr); }
+    }
+    b.append(tb); v.append(b);
+  });
+}
+
+/* ================= sänd ================= */
+function openSend(kind = "narvaro", editing = false) {
+  const m = $("modal"), box = $("mbox"); m.hidden = false; box.replaceChildren();
+  const list = (() => { const all = sorted(), wk = [6, 0].includes(new Date().getDay()); const h = all.filter(isWeekendStudent), w = all.filter(s => !isWeekendStudent(s)); if (!h.length || !w.length) return all; const g = group || (wk ? "helg" : "vardag"); return g === "helg" ? h : w; })();
+  const hd = el("div", "row"); hd.append(el("h2", null, kind === "laxa" ? "Läxa att träna på" : "Närvaro att skicka"));
+  const x = el("button", "x", "×"); x.type = "button"; x.setAttribute("aria-label", "Stäng"); x.onclick = () => { m.hidden = true; }; hd.append(x); box.append(hd);
+  box.append(tabs([["narvaro", "Närvaro"], ["laxa", "Läxa"]], kind, k => openSend(k, false)));
+  const ta = el("textarea"); ta.id = "msg"; ta.spellcheck = false;
+  ta.value = kind === "laxa" ? (homeworkText(list) || "Inga anteckningar än.") : attendanceText();
+  box.append(ta);
+  const wa = el("a", "btn q", "Öppna i WhatsApp"); wa.target = "_blank"; wa.rel = "noopener";
+  const upd = () => { wa.href = "https://wa.me/?text=" + encodeURIComponent(ta.value); }; upd(); ta.oninput = upd;
+  const ok = el("span", "ok");
+  const cp = btn("Kopiera", "fill", async () => { try { await navigator.clipboard.writeText(ta.value); ok.textContent = "Kopierat ✓"; } catch { ta.select(); try { document.execCommand("copy"); ok.textContent = "Kopierat ✓"; } catch { ok.textContent = "Markerat – tryck Ctrl + C"; } } });
+  const r = el("div", "row"); r.append(cp, wa, btn(editing ? "Stäng format" : "Ändra format", "q", () => openSend(kind, !editing)), ok); box.append(r);
+  if (editing) box.append(formatEditor(kind));
+}
+function formatEditor(kind) {
+  const c = cfg(), b = el("div", "box"); b.append(el("h3", null, "Ändra format"));
+  const ph = (arr) => { const p = el("div", "ph"); p.append(el("span", "lab", "Du kan använda:")); arr.forEach(t => p.append(el("code", null, t))); return p; };
+  const area = (label, key, rows) => { const l = el("label", "f", label); const t = el("textarea"); t.value = c[key]; t.rows = rows || 3; t.dataset.k = key; l.append(t); b.append(l); return t; };
+  let f;
+  if (kind === "laxa") {
+    b.append(el("div", "lab", "Så ser varje elev ut i läxlistan."));
+    f = [area("Elev med en anteckningsbok", "hw", 3)]; b.append(ph(["{namn}", "{läxa}"]));
+    f.push(area("Elev med egen bok per dag (en rad per dag)", "hwLabel", 2)); b.append(ph(["{dag}", "{läxa}"]));
+    f.push(area("Linjen mellan eleverna", "hwSep", 1));
+  } else {
+    f = [area("Hela meddelandet", "att", 10)]; b.append(ph(["{datum}", "{lärare}", "{grupp}", "{närvarande}", "{frånvarande}"]));
+    f.push(area("En rad för varje elev som kom", "attLine", 1)); f.push(area("En rad för varje elev som inte kom", "absLine", 1)); b.append(ph(["{nr}", "{namn}"]));
+  }
+  const ok = el("span", "ok"), r = el("div", "row");
+  r.append(btn("Spara format", "fill", async () => { const o = {}; f.forEach(t => o[t.dataset.k] = t.value); await saveCfg(o); openSend(kind, true); }));
+  r.append(btn("Återställ", "q", async () => { if (!confirm("Återställa till standardformatet?")) return; const o = {}; f.forEach(t => o[t.dataset.k] = DEF[t.dataset.k]); await saveCfg(o); openSend(kind, true); }));
+  r.append(ok); b.append(r);
+  return b;
+}
+
+/* ================= start ================= */
+$("send").onclick = () => openSend();
+$("gear").onclick = () => go({ name: "settings" });
+$("tbl").onclick = () => go({ name: "table" });
+$("modal").onclick = e => { if (e.target.id === "modal") $("modal").hidden = true; };
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("modal").hidden = true; });
+const sheet = (window.__CFG && window.__CFG.sheet) || "";
+if (sheet) { $("sheet").href = sheet; $("xl").href = sheet.replace(/\/edit.*$/, "") + "/export?format=xlsx"; }
+else { $("sheet").hidden = true; $("xl").hidden = true; }
+load(); setInterval(load, 60000);
+})();
+</script>
+</body>
+</html>
